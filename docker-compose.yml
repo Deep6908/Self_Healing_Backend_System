@@ -1,0 +1,91 @@
+services:
+  service-a:
+    build:
+      context: ./backend
+      dockerfile: service-a/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - RATE_LIMIT_DEFAULT=120/minute
+    depends_on:
+      service-b:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  service-b:
+    build:
+      context: ./backend
+      dockerfile: service-b/Dockerfile
+    container_name: service-b
+    ports:
+      - "8001:8000"
+    env_file:
+      - dashboard/.env
+    environment:
+      - ML_SERVICE_URL=http://service-ml:8000
+      - HEALING_COOLDOWN=8
+      - HEALING_PERSIST_WINDOW=20
+      - FAILURE_RATE_THRESHOLD=0.30
+      - LATENCY_THRESHOLD_MS=500
+      - ADMIN_API_KEY=change-me
+      - RATE_LIMIT_DEFAULT=120/minute
+      - RATE_LIMIT_ADMIN=30/minute
+      - SERVICE_B_DB_PATH=/app/data/service_b.db
+      # Per-user workspace (loaded from dashboard/.env via env_file above)
+      # SUPABASE_URL, SUPABASE_JWT_SECRET
+    volumes:
+      - ./data/service-b:/app/data
+    depends_on:
+      service-c:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  service-c:
+    build:
+      context: ./backend
+      dockerfile: service-c/Dockerfile
+    container_name: service-c
+    ports:
+      - "8002:8000"
+    environment:
+      - ADMIN_API_KEY=change-me
+      - RATE_LIMIT_DEFAULT=120/minute
+      - RATE_LIMIT_ADMIN=30/minute
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  service-ml:
+    build:
+      context: ./backend
+      dockerfile: service-ml/Dockerfile
+    container_name: service-ml
+    ports:
+      - "8003:8000"
+    environment:
+      - ADMIN_API_KEY=change-me
+      - RATE_LIMIT_DEFAULT=120/minute
+      - RATE_LIMIT_ADMIN=30/minute
+      - ML_MODEL_PATH=/app/data/model.joblib
+    volumes:
+      - ./data/service-ml:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+

@@ -1,0 +1,94 @@
+services:
+  # Public API Gateway
+  - type: web
+    name: sh-service-a
+    env: docker
+    plan: free
+    dockerfilePath: backend/service-a/Dockerfile
+    dockerContext: backend
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: SERVICE_B_URL
+        value: http://sh-service-b:8000/process
+      - key: CORS_ALLOW_ORIGINS
+        value: https://<your-vercel-app>.vercel.app
+
+  # Public Resilience Brain (Dashboard reads from here)
+  - type: web
+    name: sh-service-b
+    env: docker
+    plan: free
+    dockerfilePath: backend/service-b/Dockerfile
+    dockerContext: backend
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: SERVICE_C_URL
+        value: http://sh-service-c:8000/query
+      - key: SERVICE_C_BASE
+        value: http://sh-service-c:8000
+      - key: ML_SERVICE_URL
+        value: http://sh-service-ml:8000
+      - key: CORS_ALLOW_ORIGINS
+        value: https://<your-vercel-app>.vercel.app
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: RATE_LIMIT_DEFAULT
+        value: 120/minute
+      - key: RATE_LIMIT_ADMIN
+        value: 30/minute
+      - key: SERVICE_B_DB_PATH
+        value: /app/data/service_b.db
+    disk:
+      name: service-b-data
+      mountPath: /app/data
+      sizeGB: 1
+
+  # Private chaos target
+  - type: pserv
+    name: sh-service-c
+    env: docker
+    plan: free
+    dockerfilePath: backend/service-c/Dockerfile
+    dockerContext: backend
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: RATE_LIMIT_DEFAULT
+        value: 120/minute
+      - key: RATE_LIMIT_ADMIN
+        value: 30/minute
+      - key: CORS_ALLOW_ORIGINS
+        value: https://<your-vercel-app>.vercel.app
+
+  # Private ML service
+  - type: pserv
+    name: sh-service-ml
+    env: docker
+    plan: free
+    dockerfilePath: backend/service-ml/Dockerfile
+    dockerContext: backend
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: RATE_LIMIT_DEFAULT
+        value: 120/minute
+      - key: RATE_LIMIT_ADMIN
+        value: 30/minute
+      - key: ML_MODEL_PATH
+        value: /app/data/model.joblib
+      - key: CORS_ALLOW_ORIGINS
+        value: https://<your-vercel-app>.vercel.app
+    disk:
+      name: service-ml-data
+      mountPath: /app/data
+      sizeGB: 1

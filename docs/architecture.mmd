@@ -1,0 +1,15 @@
+flowchart LR
+  client[Client / Browser] -->|/api| A[Service A\nGateway]
+  A -->|/process| B[Service B\nResilience Brain]
+  B -->|/query| C[Service C\nDB Simulator]
+  B -->|/predict| ML[ML Service\nAnomaly Detection]
+  B -->|/metrics /logs /self-heal| UI[Dashboard]
+
+  subgraph Chaos
+    UI -->|Chaos Controls| B
+    B -->|Forward Chaos| C
+  end
+
+  subgraph Self-Healing
+    B -->|Auto‑recover or isolate| C
+  end

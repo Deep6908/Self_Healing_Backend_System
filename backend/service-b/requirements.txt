@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+requests
+slowapi
+prometheus_client
+PyJWT

@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+slowapi
+prometheus_client
