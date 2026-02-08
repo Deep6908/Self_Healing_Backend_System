@@ -4,7 +4,7 @@ Resilience demo that simulates real‑world failure modes (DB down, latency) and
 automatically adapts using retry, circuit breaker, and self‑healing logic. Includes
 an ML anomaly detection service and a live monitoring dashboard.
 
-## Highlights (Resume‑ready)
+## Highlights 
 - Built a **resilience brain** (Service‑B) with retry, circuit breaker, and auto‑recovery
 - Added **self‑healing automation**: detect → recover → isolate → probe
 - Integrated **ML anomaly detection** (Isolation Forest) with live UI
@@ -19,7 +19,7 @@ an ML anomaly detection service and a live monitoring dashboard.
 
 ## Architecture (System Diagram)
 
-![System Architecture](assets/system-architecture.png)
+![System Architecture](dashboard\assets\System_Architecture.png)
 
 ```mermaid
 flowchart LR
